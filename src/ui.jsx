@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, Bookmark, Clock3, Headphones, Pencil, Volume2, X } from 'lucide-react'
+import {clips} from './weekClips'
+import {allEntries} from './curriculum'
+import {silence} from './Listen'
 import { levels, skills, topics } from './curriculum.js'
 
 export const skillIcons = { vocab: BookOpen, listening: Headphones, sentence: Pencil }
@@ -36,7 +39,8 @@ export function useAudio() {
 
   async function playAudio(id, speed = 1) {
     stopAudio()
-    const audio = new Audio(`${import.meta.env.BASE_URL}audio/${id}.mp3`)
+    silence()
+    const audio = new Audio(clips[allEntries.get(id)?.sentence] || `${import.meta.env.BASE_URL}audio/${id}.mp3`)
     player.current = audio
     audio.playbackRate = speed
     audio.onended = () => {
@@ -81,7 +85,7 @@ export function Settings({ profile, onClose, onSave }) {
     <div className="dialog-top">
       <div>
         <h2 id="settings-title">学习设置</h2>
-        <p className="muted">为自己选一套合适的英语学习计划。</p>
+        <p className="muted">时长用于分配每日试学时间，水平和主题用于练习中心。</p>
       </div>
       <button type="button" className="icon-button" aria-label="关闭设置" onClick={onClose}><X size={21} /></button>
     </div>

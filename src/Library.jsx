@@ -1,11 +1,14 @@
 import {English,lookup} from './Lookup'
+import {days, sections, route, confidence} from './week'
+import {icons} from './Dashboard'
 import { useState } from 'react'
 import { ArrowRight, Bookmark, BookOpen, CalendarDays, Clock3, Target } from 'lucide-react'
-import { allEntries, levels, skills, topics } from './curriculum.js'
-import { dayKey, formatDuration, pastWeek } from './study.js'
+import { allEntries, phrases, levels, skills, topics } from './curriculum.js'
+import { dayNumber, dayKey, formatDuration, pastWeek } from './study.js'
 import { AudioButton, SaveButton, SkillCards, skillIcons } from './ui.jsx'
 
-export function Practice({ profile, onStart, onSettings }) {
+export function Practice({ profile, onStart, onSettings, saved, onToggle, today, audio }) {
+  const phrase=phrases[(dayNumber(today)+1)%phrases.length]
   return <>
     <div className="welcome inner-welcome">
       <h1>练习中心</h1>
@@ -17,6 +20,11 @@ export function Practice({ profile, onStart, onSettings }) {
       <button className="text-link" onClick={onSettings}>调整计划 <ArrowRight size={17} /></button>
     </div>
     <SkillCards onStart={onStart} />
+    <section className="phrase panel">
+      <h2>每日一句</h2>
+      <div className="phrase-copy"><p lang="en"><English>{phrase.sentence}</English></p><span>{phrase.translation}</span></div>
+      <div className="phrase-actions"><AudioButton entry={phrase} audio={audio}/><SaveButton entry={phrase} saved={saved.includes(phrase.id)} onToggle={onToggle}/></div>
+    </section>
   </>
 }
 
@@ -33,7 +41,7 @@ export function Words({ saved, audio, onToggle }) {
     {entries.length === 0 ? <section className="empty panel">
       <span className="empty-icon"><Bookmark size={27} /></span>
       <h2>还没有收藏</h2><p>在每日一句或练习反馈里点一下收藏，就能留到这里复习。</p>
-      <a className="button button-primary" href="#home">去看每日一句 <ArrowRight size={18} /></a>
+      <a className="button button-primary" href="#practice">去看每日一句 <ArrowRight size={18} /></a>
     </section> : <section className="panel words-panel" aria-label="收藏列表">
       <div className="list-heading"><BookOpen size={20} /> 已收藏 {entries.length} 条</div>
       {entries.map((entry) => {
@@ -65,6 +73,7 @@ export function History({ sessions, today, minutes }) {
 
   return <>
     <div className="welcome inner-welcome"><h1>学习记录</h1><p>回顾练过的内容，看看进步如何积累。</p></div>
+    <a className="reviewLink" href="#review">一周试学 · 查看错题和接话表现 →</a>
     <section className="panel week-panel" aria-labelledby="week-title">
       <div className="section-heading"><h2 id="week-title">最近 7 天</h2><span className="muted"><Target size={16} /> 每日目标 {minutes} 分钟</span></div>
       <div className="week-chart">
@@ -86,6 +95,15 @@ export function History({ sessions, today, minutes }) {
         <h3>完成一次练习，记录就会出现在这里</h3>
         <a className="text-link" href="#practice">去练习 <ArrowRight size={17} /></a>
       </div> : [...sessions].reverse().map((session) => {
+        if(session.skill==='week'){
+          const {d,p,day,seconds}=session
+          const Icon=icons[p]
+          return <a className="history-row" href={route(d,p)} key={session.id}>
+            <span className={'tile tile'+p}><Icon size={21}/></span>
+            <div><h3>{sections[p]}</h3><p className="muted">{days[d].title} · {day}</p></div>
+            <div className="history-outcome"><strong>{p===3?confidence[session.rating]:session.correct+' / '+session.total+' 题'}</strong><span className="muted">{formatDuration(seconds)}</span></div>
+          </a>
+        }
         const skill = skills.find((item) => item.id === session.skill)
         const Icon = skillIcons[session.skill]
         return <article className="history-row" key={session.id}>

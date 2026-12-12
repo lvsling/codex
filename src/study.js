@@ -12,6 +12,7 @@ export function readStudy() {
     return {
       profile: { ...defaultProfile, ...profile },
       plan: data.plan,
+      trial: data.trial,
       attempts: Array.isArray(data.attempts) ? data.attempts : [],
       saved: Array.isArray(data.saved) ? data.saved : [],
       sessions: Array.isArray(data.sessions) ? data.sessions : [],

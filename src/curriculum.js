@@ -117,3 +117,10 @@ export const skills = [
   { id: 'listening', title: '听力理解', description: '听懂常用句子，抓住关键信息。', minutes: 4 },
   { id: 'sentence', title: '句子表达', description: '动手排列单词，组成地道的英文句子。', minutes: 5 },
 ]
+
+// Reuse saved word IDs and sentence playback in the existing notebook.
+import {weekData} from './weekData.js'
+weekData.forEach(({words},day)=>words.forEach(([word,,definition,,sentence,translation],i)=>{
+  const id='week-'+day+'-'+i
+  allEntries.set(id,{id,word,definition,sentence,translation})
+}))

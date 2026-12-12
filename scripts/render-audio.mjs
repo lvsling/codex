@@ -12,6 +12,7 @@ mkdirSync(output, { recursive: true })
 
 try {
   for (const { id, sentence } of allEntries.values()) {
+    if (id.startsWith("week-")) continue
     writeFileSync(source, sentence)
     const clip = join(temporary, 'sentence.mp3')
     const result = spawnSync('ffmpeg', [
@@ -24,7 +25,7 @@ try {
     if (result.status !== 0) throw new Error(`音频生成失败：${id}`)
     copyFileSync(clip, join(output, `${id}.mp3`))
   }
-  console.log(`已生成 ${allEntries.size} 段音频。`)
+  console.log(`基础练习音频已生成。`)
 } finally {
   rmSync(temporary, { recursive: true, force: true })
 }
