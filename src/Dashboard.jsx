@@ -1,3 +1,4 @@
+import {English,lookup} from './Lookup'
 import { ArrowRight } from 'lucide-react'
 import { phrases, skills, topics } from './curriculum.js'
 import { dayKey, dayNumber, formatDuration } from './study.js'
@@ -60,7 +61,7 @@ export function Dashboard({ study, today, audio, onStart, onToggle }) {
     <section className="phrase panel" aria-labelledby="phrase-title">
       <h2 id="phrase-title">每日一句</h2>
       <div className="phrase-copy">
-        <p lang="en">{phrase.sentence}</p>
+        <p lang="en"><English>{phrase.sentence}</English></p>
         <span>{phrase.translation}</span>
       </div>
       <div className="phrase-actions">

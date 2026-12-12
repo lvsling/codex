@@ -1,0 +1,15 @@
+.plan{max-width:840px;margin:auto;line-height:1.65;overflow-wrap:anywhere}
+.plan article{border:1px solid var(--line);border-radius:18px;background:white;padding:clamp(16px,3vw,28px);margin:16px 0}
+.plan h1{font-size:clamp(24px,4vw,34px);margin:6px 0}
+.plan h2{font-size:20px;margin:8px 0}
+.plan small,.plan p{color:var(--muted);margin:9px 0}
+.plan article.route{background:linear-gradient(115deg,#e3f1ff,#edf8f5)}
+.plan progress{display:block;width:100%;height:12px;accent-color:#387cb0;margin:14px 0}
+.plan .button{margin:6px 6px 0 0}
+.plan textarea,.plan input:not([type=checkbox]),.plan select{font:inherit;border:1px solid var(--control-line);padding:10px;border-radius:10px;background:#fafcfe;color:inherit;margin:10px 0}
+.plan textarea,.plan input:not([type=checkbox]){display:block;width:100%}
+.plan summary{cursor:pointer;color:#286292;font-size:14px}
+.days{display:flex;gap:5px;margin:24px 0 14px}
+.days button,.past{border:0;background:#e5edf5;border-radius:10px;padding:10px 0;color:#325476;flex:1;font-weight:600}
+.days button[aria-pressed=true]{background:#28557b;color:white}
+.past{display:block;width:100%;margin-top:12px}

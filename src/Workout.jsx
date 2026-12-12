@@ -1,3 +1,4 @@
+import {English,lookup} from './Lookup'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, CircleCheck, RotateCcw, Trophy } from 'lucide-react'
 import { shuffle } from './study.js'
@@ -23,14 +24,14 @@ function SentenceBuilder({ question, chosen, onChoose, locked }) {
     <div className="answer-bank" aria-label="已选单词">
       {chosen.length === 0 && <span className="muted">点选下方单词</span>}
       {chosen.map((index) => (
-        <button key={index} type="button" lang="en" className="word-token selected-token" disabled={locked} onClick={() => onChoose(chosen.filter((word) => word !== index))}>
+        <button key={index} type="button" lang="en" className="word-token selected-token" disabled={locked} onClick={() => {lookup(question.words[index].label);onChoose(chosen.filter((word) => word !== index))}}>
           {question.words[index].label}
         </button>
       ))}
     </div>
     <div className="token-bank" aria-label="可选单词">
       {question.bank.map((word) => (
-        <button key={word.index} type="button" lang="en" className="word-token" disabled={locked || chosen.includes(word.index)} onClick={() => onChoose([...chosen, word.index])}>
+        <button key={word.index} type="button" lang="en" className="word-token" disabled={locked || chosen.includes(word.index)} onClick={() => {lookup(word.label);onChoose([...chosen, word.index])}}>
           {word.label}
         </button>
       ))}
@@ -38,7 +39,7 @@ function SentenceBuilder({ question, chosen, onChoose, locked }) {
   </>
 }
 
-export default function Workout({ session, audio, saved, onToggle, onComplete, onRestart, onExit }) {
+export default function Workout({ record, session, audio, saved, onToggle, onComplete, onRestart, onExit }) {
   const { skill, entries, level, topic } = session
   const mode = skill.id
   const isSentence = mode === 'sentence'
@@ -59,6 +60,9 @@ export default function Workout({ session, audio, saved, onToggle, onComplete, o
     const correct = isSentence
       ? chosen.map((word) => question.words[word].label.toLowerCase()).join(' ') === question.words.map((word) => word.label.toLowerCase()).join(' ')
       : selected === entry.id
+    record({mode,id:entry.id,correct,prompt:mode==='vocab'?entry.word:entry.sentence,
+      given:isSentence?chosen.map(i=>question.words[i].label).join(' '):question.options.find(o=>o.id===selected).label,
+      solution:isSentence?entry.sentence:mode==='vocab'?entry.definition:entry.translation})
     setFeedback({ correct })
     if (correct) setCorrectCount((count) => count + 1)
     if (lastQuestion) {
@@ -100,8 +104,8 @@ export default function Workout({ session, audio, saved, onToggle, onComplete, o
       </div>
       <p className="question-instruction">{instructions[mode]}</p>
       {mode === 'vocab' && <div className="question-prompt">
-        <strong lang="en">{entry.word}</strong>
-        <p lang="en">{entry.sentence}</p>
+        <strong lang="en"><English>{entry.word}</English></strong>
+        <p lang="en"><English>{entry.sentence}</English></p>
       </div>}
       {mode === 'listening' && <div className="listen-actions">
         <AudioButton entry={entry} audio={audio} label="播放录音" />
@@ -123,7 +127,7 @@ export default function Workout({ session, audio, saved, onToggle, onComplete, o
       {feedback && <div className={`feedback ${feedback.correct ? 'feedback-correct' : ''}`} role="status">
         <div>
           <strong>{feedback.correct ? '答对了！' : '正确用法'}</strong>
-          <p lang="en">{entry.sentence}</p>
+          <p lang="en"><English>{entry.sentence}</English></p>
           <span>{entry.translation}</span>
         </div>
         <div className="feedback-actions">

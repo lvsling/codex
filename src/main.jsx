@@ -1,3 +1,7 @@
+import {Plan} from './Plan'
+import {Lab,pending} from './Lab'
+import {Dictionary} from './Lookup'
+import {GraduationCap} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { BarChart3, BookOpen, CalendarDays, CirclePlay, Settings as SettingsIcon } from 'lucide-react'
 import { createRoot } from 'react-dom/client'
@@ -11,7 +15,9 @@ import './styles.css'
 
 const navigation = [
   { id: 'home', label: '今日学习', icon: CalendarDays },
+  { id: 'plan', label: '学习计划', icon: BookOpen },
   { id: 'practice', label: '练习中心', icon: CirclePlay },
+  { id: 'lab', label: '专项学习', icon: GraduationCap },
   { id: 'words', label: '我的词本', icon: BookOpen },
   { id: 'history', label: '学习记录', icon: BarChart3 },
 ]
@@ -84,13 +90,21 @@ function App() {
     setSession(null)
   }
 
-  function start(skillId) {
+  const log=study.attempts||[]
+  const due=pending(log)
+  function record(item){
+    const attempt={...item,time:Date.now()}
+    setStudy(s=>({...s,attempts:[...(s.attempts||[]),attempt]}))
+  }
+  function start(skillId, retryId) {
+    const [topic,level]=typeof retryId==='string'?retryId.split('-'):[profile.topic,profile.level]
     const skill = skills.find((item) => item.id === skillId)
-    const lesson = getLesson(profile.topic, profile.level)
+    const lesson = getLesson(topic, level)
     const offset = dayNumber(new Date()) % lesson.length
-    const entries = [...lesson.slice(offset), ...lesson.slice(0, offset)].slice(0, 3)
+    const priority=[retryId,...due.filter(x=>x.mode===skillId).map(x=>x.id)]
+    const entries = [...new Set([...priority.map(id=>lesson.find(e=>e.id===id)).filter(Boolean), ...lesson.slice(offset), ...lesson.slice(0, offset)])].slice(0,3)
     setSession({
-      id: crypto.randomUUID?.() ?? String(Date.now()), skill, topic: profile.topic, level: profile.level, entries,
+      id: crypto.randomUUID?.() ?? String(Date.now()), skill, topic, level, entries,
     })
     setPage('practice')
     if (window.location.hash !== '#practice') window.location.hash = 'practice'
@@ -125,14 +139,19 @@ function App() {
       <main className="content" id="main-content" tabIndex={-1}>
         {storageError && <p className="notice" role="status">浏览器无法保存学习数据。本次打开期间仍可练习。</p>}
         {audio.audioError && <p className="notice" role="status">{audio.audioError}</p>}
+        {page==='lab' && <Lab log={log} record={record} retry={start}/>}
+        {page==='home' && due.length>0 && <a className="reviewLink" href="#lab">建议先订正 {due.length} 道错题 · 去复习 →</a>}
+        {page==='plan' && <Plan plan={study.plan} save={plan=>setStudy(s=>({...s,plan}))}/> }
+        {page==='home' && <a className="reviewLink" href="#plan">{study.plan?.draft?'继续上次答卷':'五天强化计划 · 分批学习与独立表达'} →</a>}
         {page === 'home' && <Dashboard study={study} today={today} audio={audio} onStart={start} onToggle={toggleSaved} />}
         {page === 'practice' && (session
-          ? <Workout key={session.id} session={session} audio={audio} saved={saved} onToggle={toggleSaved} onComplete={complete} onRestart={() => start(session.skill.id)} onExit={() => navigate('practice')} />
+          ? <Workout record={record} key={session.id} session={session} audio={audio} saved={saved} onToggle={toggleSaved} onComplete={complete} onRestart={() => start(session.skill.id)} onExit={() => navigate('practice')} />
           : <Practice profile={profile} onStart={start} onSettings={openSettings} />)}
         {page === 'words' && <Words saved={saved} audio={audio} onToggle={toggleSaved} />}
         {page === 'history' && <History sessions={sessions} today={today} minutes={profile.minutes} />}
       </main>
     </div>
+    <Dictionary/>
     {settingsOpen && <Settings profile={profile} onClose={() => setSettingsOpen(false)} onSave={(nextProfile) => {
       setStudy((current) => ({ ...current, profile: nextProfile }))
       setSettingsOpen(false)

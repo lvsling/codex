@@ -1,3 +1,4 @@
+import {English,lookup} from './Lookup'
 import { useState } from 'react'
 import { ArrowRight, Bookmark, BookOpen, CalendarDays, Clock3, Target } from 'lucide-react'
 import { allEntries, levels, skills, topics } from './curriculum.js'
@@ -39,8 +40,8 @@ export function Words({ saved, audio, onToggle }) {
         const disclosed = visible.includes(entry.id)
         return <article className="word-row" key={entry.id}>
           <div className="word-copy">
-            <h2 lang="en">{entry.word}</h2>
-            {entry.word !== entry.sentence && <p lang="en">{entry.sentence}</p>}
+            <h2 lang="en"><English>{entry.word}</English></h2>
+            {entry.word !== entry.sentence && <p lang="en"><English>{entry.sentence}</English></p>}
             {disclosed && <p className="translation">{entry.word === entry.sentence ? entry.translation : `${entry.definition} · ${entry.translation}`}</p>}
           </div>
           <div className="row-actions">

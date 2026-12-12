@@ -440,7 +440,7 @@ svg { flex-shrink: 0; vertical-align: middle; }
     z-index: 3;
     position: fixed;
     inset: auto 0 0;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 2px;
     background: white;
     border-top: 1px solid var(--line);
@@ -494,3 +494,20 @@ svg { flex-shrink: 0; vertical-align: middle; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+.term,.lookup button{background:none;border:none;font:inherit;color:inherit;padding:0;cursor:pointer}
+.term:hover,.term:focus-visible{color:#215c91;text-decoration:underline}
+.lookup{position:fixed;z-index:8;bottom:85px;right:16px;background:white;box-shadow:0 8px 35px #203c5828;border:1px solid var(--line);padding:18px;border-radius:16px;width:min(335px,92vw);overflow-wrap:anywhere}
+.lookup button{vertical-align:middle;color:#275886;padding:4px}
+.lookup button:first-child{float:right}
+.lookup p,.lab p{margin:12px 0;line-height:1.7}
+.lookup small,.lab small,.lab>p{color:var(--muted)}
+.lab{max-width:840px;margin:auto}
+.labcard,.reviewLink{display:block;background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,30px);margin:16px 0}
+.lab h2,.lab h3{margin:15px 0}
+.rule,.reviewLink{padding:16px;background:var(--soft-blue);color:#285176;border-radius:12px;margin:16px 0;line-height:1.7}
+.lab form,.choices{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
+.lab input,.lab select{min-width:0;border:1px solid var(--control-line);border-radius:10px;background:white;padding:10px;font:inherit;color:inherit}
+.lab input{flex:1}
+.lab select{max-width:100%}
+.choices small{display:block;text-align:center;margin-top:8px}
+@media(max-width:620px){.lab .button{font-size:13px;padding:8px}.choices{gap:6px}.lookup{bottom:auto;top:8px}}

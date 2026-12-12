@@ -11,6 +11,8 @@ export function readStudy() {
     if (!profile || !Object.hasOwn(levels, profile.level) || !Object.hasOwn(topics, profile.topic)) return initial
     return {
       profile: { ...defaultProfile, ...profile },
+      plan: data.plan,
+      attempts: Array.isArray(data.attempts) ? data.attempts : [],
       saved: Array.isArray(data.saved) ? data.saved : [],
       sessions: Array.isArray(data.sessions) ? data.sessions : [],
     }
