@@ -1,3 +1,6 @@
+import {answer,cardsFor} from './memory'
+import {Recall} from './Recall'
+import {lazy,Suspense} from 'react'
 import {Plan} from './Plan'
 import {Lab,pending} from './Lab'
 import {Dictionary} from './Lookup'
@@ -15,6 +18,9 @@ import { Settings, useAudio } from './ui.jsx'
 import Workout from './Workout.jsx'
 import './styles.css'
 import './week.css'
+import './insights.css'
+
+const Insights=lazy(()=>import('./Insights').then(m=>({default:m.Insights})))
 
 const navigation = [
   { id: 'home', label: '今日学习', icon: House },
@@ -27,7 +33,7 @@ const navigation = [
 
 function readPage() {
   const page = window.location.hash.slice(1)
-  if (/^week\/[1-7]\/[1-5]$/.test(page) || ['classic','review'].includes(page)) return page
+  if (/^week\/[1-7]\/[1-5]$/.test(page) || ['classic','review','recall'].includes(page)) return page
   return navigation.some((item) => item.id === page) ? page : 'home'
 }
 
@@ -97,7 +103,7 @@ function App() {
   }
 
   const trial=study.trial||{}
-  const pageKey=page.startsWith('week/')?'home':page==='classic'?'plan':page==='review'?'history':page
+  const pageKey=page.startsWith('week/')?'home':page==='classic'?'plan':['review','recall'].includes(page)?'history':page
   const [,day,part]=page.split('/').map(x=>Number(x)-1)
   function saveTrial(patch){
     setStudy(s=>({...s,trial:{...s.trial,...patch}}))
@@ -116,6 +122,11 @@ function App() {
   useEffect(()=>{
     if(page.startsWith('week/'))saveTrial({day})
   },[page])
+  function respond(d,p,n,choice,seconds=null){
+    const updated=answer(trial,d,p,n,choice,dayKey(),seconds)
+    setStudy(s=>({...s,trial:updated}))
+    return updated.memory[d+'-'+p+'-'+n].date
+  }
   const log=study.attempts||[]
   const due=pending(log)
   function record(item){
@@ -169,13 +180,14 @@ function App() {
         {page==='classic' && <Plan plan={study.plan} save={plan=>setStudy(s=>({...s,plan}))}/>}
         {page==='plan' && <WeekPlan study={study} save={saveTrial}/>}
         {page==='review' && <Review sessions={sessions} trial={trial} save={saveTrial}/>}
-        {page.startsWith('week/') && <WeekLesson key={page} study={study} d={day} p={part} update={updateTask} toggle={toggleSaved} finish={finishTask}/>}
+        {page.startsWith('week/') && <WeekLesson key={page} study={study} d={day} p={part} update={updateTask} toggle={toggleSaved} finish={finishTask} respond={respond}/>}
         {page==='home' && <Dashboard study={study} save={saveTrial} today={today} due={due.length}/>}
         {page === 'practice' && (session
           ? <Workout record={record} key={session.id} session={session} audio={audio} saved={saved} onToggle={toggleSaved} onComplete={complete} onRestart={() => start(session.skill.id)} onExit={() => navigate('practice')} />
           : <Practice saved={saved} audio={audio} onToggle={toggleSaved} today={today} profile={profile} onStart={start} onSettings={openSettings} />)}
         {page === 'words' && <Words saved={saved} audio={audio} onToggle={toggleSaved} />}
-        {page === 'history' && <History sessions={sessions} today={today} minutes={profile.minutes} />}
+        {page==='recall' && <Recall cards={cardsFor(trial,dayKey(today))} onAnswer={(card,choice,seconds)=>respond(card.d,card.p,card.n,choice,seconds)}/>}
+        {page==='history' && <Suspense fallback={<p role="status">正在加载学习数据…</p>}><Insights study={study} today={today}/><History sessions={sessions}/></Suspense>}
       </main>
     </div>
     <Dictionary/>

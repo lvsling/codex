@@ -64,8 +64,12 @@ export function exportReview(trial,sessions){
  const lines=['拾句 · 一周试学复盘', '完成任务 '+count+'/35，首答正确 '+firstCorrect+'/'+answered+'（仅统计已答选择题）']
  days.forEach((day,d)=>{
   const seconds=sessions.filter(s=>s.skill==='week'&&s.d===d).reduce((sum,s)=>sum+s.seconds,0)
+    +(trial.reviews||[]).filter(r=>r.id.startsWith(d+'-')).reduce((sum,r)=>sum+r.seconds,0)
   lines.push('第 '+(d+1)+' 天 · '+day.title+' · 完成 '+complete[d]+'/5 · '+Math.round(seconds/6)/10+' 分钟 · '+(confidence[spoken[d]]||'未自评')+(tasks[key(d,3)]?.real?' · 已和真人练习':''))
  })
+ const measured=(trial.reviews||[]).filter(r=>r.gap>0)
+ lines.push('','跨日复测 · '+(measured.length?'答对 '+measured.filter(r=>r.correct).length+'/'+measured.length:'暂无样本'))
+ lines.push('订正后最新正确题数 '+(answered-errors.filter(e=>!e.fixed).length)+'/'+answered)
  lines.push('','需要关注的知识点')
  for(const {d,p,q,count,fixed} of errors)lines.push('第 '+(d+1)+' 天 · '+sections[p]+' · '+(q.title||q.prompt)+' · 错 '+count+' 次 · '+(fixed?'已订正':'待复练'))
  lines.push('','我的调整建议',trial.notes||'未填写')

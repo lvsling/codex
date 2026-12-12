@@ -14,7 +14,7 @@ function Line({text,zh}){
  </div>
 }
 
-function Question({question:q,history=[],choose,index}){
+export function Question({question:q,history=[],choose,index,allowRetry=true}){
  const [retry,setRetry]=useState(false)
  const selected=retry?undefined:history.at(-1)
  const revealed=selected!==undefined
@@ -39,7 +39,7 @@ function Question({question:q,history=[],choose,index}){
     {q.part&&<p><English>{q.options[q.correct]}</English></p>}
     {q.translation&&<p>{q.translation}</p>}
     <p>{q.why}</p>
-    <button className="text-link" onClick={()=>setRetry(true)}><RotateCcw size={15}/> 再答一次</button>
+    {allowRetry&&<button className="text-link" onClick={()=>setRetry(true)}><RotateCcw size={15}/> 再答一次</button>}
   </div>}
  </section>
 }
@@ -110,7 +110,7 @@ function Conversation({item,task,patch,d}){
  </>
 }
 
-export function WeekLesson({study,d,p,update,toggle,finish}){
+export function WeekLesson({study,d,p,update,toggle,finish,respond}){
  const item=days[d]
  const {grammar}=item
  const id=key(d,p)
@@ -149,10 +149,7 @@ export function WeekLesson({study,d,p,update,toggle,finish}){
    {p===3&&<Conversation {...{item,task,patch,d}}/>}
    {p===4&&<p>托业听读题型改编练习。先按正常语速听一遍，再选答案。可重听，提交后查看原文与解析。</p>}
    {questions.map((question,i)=><Question key={i} question={question} index={p===1?i:null}
-     history={task.answers?.[i]} choose={answer=>{
-       const history=task.answers?.[i]||[]
-       patch({answers:{...task.answers,[i]:[...history,answer]}})
-     }}/>)}
+     history={task.answers?.[i]} choose={choice=>respond(d,p,i,choice)}/>)}
    <div className="lessonEnd">
    {submitted?<><span><Check size={17}/> {remaining===undefined?'当天任务已完成':'已记录本次练习'}</span>
      <a className="button button-primary" href={remaining===undefined?'#home':route(d,remaining)}>{remaining===undefined?'回到今日学习':'下一项 · '+sections[remaining]} <ArrowRight size={16}/></a></>:

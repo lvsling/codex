@@ -4,7 +4,7 @@ import {icons} from './Dashboard'
 import { useState } from 'react'
 import { ArrowRight, Bookmark, BookOpen, CalendarDays, Clock3, Target } from 'lucide-react'
 import { allEntries, phrases, levels, skills, topics } from './curriculum.js'
-import { dayNumber, dayKey, formatDuration, pastWeek } from './study.js'
+import { dayNumber, formatDuration } from './study.js'
 import { AudioButton, SaveButton, SkillCards, skillIcons } from './ui.jsx'
 
 export function Practice({ profile, onStart, onSettings, saved, onToggle, today, audio }) {
@@ -63,33 +63,12 @@ export function Words({ saved, audio, onToggle }) {
   </>
 }
 
-export function History({ sessions, today, minutes }) {
-  const week = pastWeek(today)
-  const minutesPerDay = new Map()
-  for (const session of sessions) {
-    minutesPerDay.set(session.day, (minutesPerDay.get(session.day) ?? 0) + session.seconds)
-  }
+export function History({ sessions }) {
   const total = sessions.reduce((sum, session) => sum + session.seconds, 0)
 
   return <>
-    <div className="welcome inner-welcome"><h1>学习记录</h1><p>回顾练过的内容，看看进步如何积累。</p></div>
-    <a className="reviewLink" href="#review">一周试学 · 查看错题和接话表现 →</a>
-    <section className="panel week-panel" aria-labelledby="week-title">
-      <div className="section-heading"><h2 id="week-title">最近 7 天</h2><span className="muted"><Target size={16} /> 每日目标 {minutes} 分钟</span></div>
-      <div className="week-chart">
-        {week.map((date, index) => {
-          const day = dayKey(date)
-          const seconds = minutesPerDay.get(day) ?? 0
-          return <div className="week-day" key={day}>
-            <span className="day-value">{seconds ? formatDuration(seconds) : '—'}</span>
-            <div className="day-track" aria-hidden="true"><div style={{ height: seconds ? `max(4px, ${Math.min(seconds / (minutes * 60), 1) * 100}%)` : 0 }} /></div>
-            <time dateTime={day} className={index === 6 ? 'current-day' : ''} aria-label={`${day}，${formatDuration(seconds)}`}>{index === 6 ? '今天' : `${date.getMonth() + 1}/${date.getDate()}`}</time>
-          </div>
-        })}
-      </div>
-    </section>
     <section className="panel history-panel" aria-labelledby="history-title">
-      <div className="list-heading"><h2 id="history-title">已完成的练习</h2><span className="muted"><Clock3 size={16} /> 共 {sessions.length} 次 · {formatDuration(total)}</span></div>
+      <div className="list-heading"><h2 id="history-title">试学与练习中心记录</h2><span className="muted"><Clock3 size={16} /> 共 {sessions.length} 次 · {formatDuration(total)}</span></div>
       {sessions.length === 0 ? <div className="empty history-empty">
         <span className="empty-icon"><CalendarDays size={25} /></span>
         <h3>完成一次练习，记录就会出现在这里</h3>

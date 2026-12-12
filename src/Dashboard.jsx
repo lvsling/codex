@@ -2,6 +2,8 @@ import {ArrowRight, AudioLines, Bookmark, Layers, MessagesSquare, Headphones, Cl
 import { English } from './Lookup'
 import { Listen } from './Listen'
 import { days, key, sections, minutesFor, progress, route, confidence, exportReview } from './week'
+import { activity } from './activity'
+import { cardsFor } from './memory'
 import { dayKey, formatDuration } from './study'
 import {useEffect,useRef} from 'react'
 
@@ -9,7 +11,7 @@ export const icons=[AudioLines,Bookmark,Layers,MessagesSquare,Headphones]
 const number=i=>String(i+1).padStart(2,'0')
 
 export function Dashboard({study,save,today,due}){
- const {trial={},profile,sessions}=study
+ const {trial={},profile}=study
  const {complete,finished,count,tasks,needs}=progress(trial)
  const d=trial.day||0
  const data=days[d]
@@ -23,7 +25,9 @@ export function Dashboard({study,save,today,due}){
    const container=button.parentElement
    container.scrollLeft=button.offsetLeft-(container.offsetWidth-button.offsetWidth)/2
  },[d])
- const seconds=sessions.filter(x=>x.day===dayKey(today)).reduce((s,x)=>s+x.seconds,0)
+ const {series,streak}=activity(study,today)
+ const {seconds,completed}=series.at(-1)
+ const pending=cardsFor(trial,dayKey(today)).filter(c=>c.due).length
  const goal=complete[d]===5
  return <div className="trial">
   <section className="scene">
@@ -36,6 +40,11 @@ export function Dashboard({study,save,today,due}){
    </div>
    <img src={import.meta.env.BASE_URL+'study.webp'} alt="" width="1240" height="443"/>
   </section>
+  <div className="homeMetric">
+   <a href="#history">学习数据 <ArrowRight size={15}/></a>
+   <span>连续学习 <b>{streak} 天</b>　今日新完成 <b>{completed} 项</b></span>
+   <a href={pending?'#recall':'#history'}>{pending?'现在复习 '+pending+' 题':'查看遗忘曲线'} <ChevronRight size={15}/></a>
+  </div>
   <div className="weekline"><h2>一周试学</h2><span>{finished} / 7</span><progress value={count} max="35" aria-label="任务进度"/><a href="#review">一周复盘 <ArrowRight size={16}/></a></div>
   <div className="strip" aria-label="选择学习日">{days.map((item,i)=>
    <button key={i} ref={i===d?focus:null} aria-pressed={i===d} onClick={()=>save({day:i})}><b>DAY {number(i)} {complete[i]===5&&<Check size={15}/>}</b>{item.title}</button>)}</div>
@@ -60,7 +69,7 @@ export function Dashboard({study,save,today,due}){
      <Listen text={data.phrase[0]}/>
     </section>
     <section className="panel stats">
-     <h2>本周进度</h2><div className="meter"><progress value={count} max={35} aria-label="已完成任务"/>{count}/35</div>
+     <div className="between"><h2>本周进度</h2><a className="text-link" href="#history">统计详情 <ArrowRight size={15}/></a></div><div className="meter"><progress value={count} max={35} aria-label="已完成任务"/>{count}/35</div>
      <div className="numbers"><div>今日用时<b>{seconds<60?seconds+' 秒':formatDuration(seconds)}</b></div><div>完成天数<b>{finished} 天</b></div><div>待订正<b>{needs.length} 题</b></div></div>
     </section>
    </aside>
@@ -97,6 +106,7 @@ export function Review({trial={},save,sessions}){
  const suggest=needs.length?route(needs[0].d,needs[0].p):weak>=0?route(weak,3):next>=0?route(next,sections.findIndex((s,p)=>!tasks[key(next,p)]?.done)):'#plan'
  return <div className="trial subpage">
   <div className="between"><h1>一周复盘</h1><a className="text-link" href="#home">回到学习 <ArrowRight size={16}/></a></div>
+  <a href="#history" className="text-link">查看推进数据与间隔复习 <ArrowRight size={16}/></a>
   <p>选择题统计首次作答。口语按接话时需要的帮助单独记录，不折算托业分数。</p>
   <section className="panel stats">
     <div className="numbers"><div>完成任务<b>{count} / 35</b></div><div>首答正确<b>{answered?firstCorrect+' / '+answered:'待练习'}</b></div><div>独立接话<b>{spoken.filter(x=>x===2).length} 天</b></div></div>

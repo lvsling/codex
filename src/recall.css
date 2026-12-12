@@ -1,0 +1,22 @@
+.recall .recall-progress,
+.recall .recall-summary h2,
+.recall .recall-actions span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--forest);
+}
+.recall .recall-progress {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.recall .recall-progress b,
+.recall .recall-actions time { font-variant-numeric: tabular-nums; }
+.recall .recall-actions { row-gap: 14px; }
+.recall .recall-summary p { margin: 12px 0 20px; }
+.recall .recall-summary .buttons { margin-bottom: 0; }
+.recall .answers button { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .recall .recall-actions .button { width: 100%; }
+  .recall .recall-progress { font-size: 13px; }
+}
