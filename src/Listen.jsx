@@ -2,6 +2,10 @@ import {useState,useEffect} from 'react'
 import {Volume2, Square} from 'lucide-react'
 import {clips} from './weekClips'
 
+export function clipUrl(text){
+  if(Object.hasOwn(clips,text))return import.meta.env.BASE_URL + clips[text].replace(/^\//, '')
+}
+
 let current
 export function silence(){
   const old=current
@@ -30,8 +34,9 @@ export function playLine(text,rate,finish,fail){
     speech.onerror=()=>end(true)
     speechSynthesis.speak(speech)
   }
-  if(!Object.hasOwn(clips,text))return fallback()
-  const el=new Audio(clips[text])
+  const url=clipUrl(text)
+  if(!url)return fallback()
+  const el=new Audio(url)
   handle.pause=()=>el.pause()
   el.playbackRate=rate
   el.onended=()=>end()

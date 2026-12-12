@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, Bookmark, Clock3, Headphones, Pencil, Volume2, X } from 'lucide-react'
-import {clips} from './weekClips'
 import {allEntries} from './curriculum'
-import {silence} from './Listen'
+import {clipUrl,silence} from './Listen'
 import { levels, skills, topics } from './curriculum.js'
 
 export const skillIcons = { vocab: BookOpen, listening: Headphones, sentence: Pencil }
@@ -40,7 +39,7 @@ export function useAudio() {
   async function playAudio(id, speed = 1) {
     stopAudio()
     silence()
-    const audio = new Audio(clips[allEntries.get(id)?.sentence] || `${import.meta.env.BASE_URL}audio/${id}.mp3`)
+    const audio = new Audio(clipUrl(allEntries.get(id)?.sentence) || `${import.meta.env.BASE_URL}audio/${id}.mp3`)
     player.current = audio
     audio.playbackRate = speed
     audio.onended = () => {

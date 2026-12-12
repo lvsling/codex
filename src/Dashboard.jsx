@@ -34,7 +34,7 @@ export function Dashboard({study,save,today,due}){
       <button className="button button-primary" onClick={()=>save({day:nextDay})}>前往第 {nextDay+1} 天 <ArrowRight size={18}/></button>):
       <a className="button button-primary" href={route(d,next)}>{complete[d]||tasks[key(d,next)]?'继续学习':'开始学习'} <ArrowRight size={18}/></a>}
    </div>
-   <img src="/study.webp" alt="" width="1240" height="443"/>
+   <img src={import.meta.env.BASE_URL+'study.webp'} alt="" width="1240" height="443"/>
   </section>
   <div className="weekline"><h2>一周试学</h2><span>{finished} / 7</span><progress value={count} max="35" aria-label="任务进度"/><a href="#review">一周复盘 <ArrowRight size={16}/></a></div>
   <div className="strip" aria-label="选择学习日">{days.map((item,i)=>

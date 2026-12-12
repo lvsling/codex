@@ -34,6 +34,6 @@ export function Dictionary(){
  <strong>{word}</strong> {entry && '/'+entry[0]+'/'} <button aria-label="发音" onClick={()=>speak(word)}><Volume2 size={19}/></button>
  <p>{(Object.hasOwn(lexicon,word)&&entry[1])||meanings.get(word)||entry?.[1]||'本地词库未收录'}</p>
  {error&&<p>请启用设备的英语语音包。</p>}
- <small>英汉词典 · <a href="/ECDICT.txt" target="_blank">ECDICT</a> · {Object.keys(dict).length} 词</small>
+ <small>英汉词典 · <a href={import.meta.env.BASE_URL+'ECDICT.txt'} target="_blank">ECDICT</a> · {Object.keys(dict).length} 词</small>
  </aside>
 }
